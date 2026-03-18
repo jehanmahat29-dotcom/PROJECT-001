@@ -10,16 +10,14 @@ const registerUser = asyncHandler (async (req, res) => {
     const { name, email, password } = req.body;
 
     if (!name || !email || !password) {
-        res.status(400);
-        throw new Error("All fields are Mandatory");
+        return res.status(400).json({ message: "All fields are Mandatory" });
     }
 
     // Check if user exists
     const userAvailable = await users.findOne({ email });
 
     if (userAvailable) {
-        res.status(400);
-        throw new Error("User already exists");
+       return res.status(400).json({ message: "User already exists" });
     }
 
     // Hash password
@@ -35,7 +33,7 @@ const registerUser = asyncHandler (async (req, res) => {
     console.log(`User created: , ${user}`);
 
     if (user) {
-        res.status(201).json({
+      return  res.status(201).json({
             message: "User registered successfully",
             _id: user.id,
             name: user.name,
@@ -43,8 +41,7 @@ const registerUser = asyncHandler (async (req, res) => {
             token: generateToken(user._id),
         });
     } else {
-        res.status(400);
-        throw new Error("Invalid user data");
+      return  res.status().json({ message: "Invalid user data" });
     }
 });
 
@@ -55,8 +52,7 @@ const loginUser = asyncHandler(async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-        res.status(400);
-        throw new Error("All fields are Mandatory");
+      return  res.status(400).json({ message: "All fields are Mandatory" });
     }
 
     // Check for user email
@@ -76,10 +72,9 @@ const loginUser = asyncHandler(async (req, res) => {
                 expiresIn: "15m",
             }
         );
-        res.status(200).json({message: "User logged in successfully",accestoken});
+       return res.status(200).json({message: "User logged in successfully",accestoken});
     }else {
-        res.status(400);
-        throw new Error("User email or password is not valid");
+       return res.status(400).json({ message: "User email or password is not valid" });
     }
 });
 
